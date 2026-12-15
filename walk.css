@@ -1,0 +1,393 @@
+/* Walkthrough HUD and map, following the dollhouse controls. */
+body:not(.walking) .walkOnly,
+.walking.wide aside,
+.walking #walkStand[hidden],
+.walking:has(#walkStand:not([hidden])) #walkingPad {
+  display: none !important;
+}
+.walking.wide #view,
+.walking #stage {
+  inset: 0;
+}
+.walking #stage,
+.walking #stage canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.walking #stage:active,
+.walking #stage canvas:active {
+  cursor: grabbing;
+}
+.walking #stage.canSit canvas {
+  cursor: pointer;
+}
+.walking aside {
+  box-shadow: none;
+  top: 12px;
+  bottom: 12px;
+  right: var(--gap);
+}
+#walkHead,
+#walkingPad,
+#walkTurn,
+#walkStand,
+#walkHint {
+  position: absolute;
+  z-index: 2;
+}
+#walkHead {
+  top: 20px;
+  left: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#leave {
+  padding: 0 16px;
+  height: 42px;
+  font-weight: 900;
+  font-size: 14px;
+}
+#leave svg {
+  width: 17px;
+}
+#roomNow,
+#walkHint,
+#walkingPad button,
+#walkTurn button {
+  color: #fffef2;
+  background: #382719a3;
+  backdrop-filter: blur(9px);
+  border: 1px solid #ffffff57;
+  box-shadow: 0 2px 10px #2e211818;
+}
+#roomNow {
+  border-radius: 28px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  font-size: 14px;
+  font-weight: 800;
+  gap: 6px;
+  white-space: nowrap;
+}
+#roomNow svg {
+  width: 16px;
+}
+#walkPanel {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+}
+#guide {
+  padding: 16px 20px 13px;
+  background: #fff7e9;
+  border-bottom: 1px solid var(--line);
+}
+#guide .line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#guide h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+#resetWalk {
+  font-size: 13px;
+  color: #42755c;
+  font-weight: 900;
+}
+#resetWalk svg {
+  width: 16px;
+  height: 16px;
+}
+#miniMap {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 21vh, 218px);
+  object-fit: fill;
+  cursor: crosshair;
+  touch-action: none;
+}
+#jump {
+  font:
+    800 14px Nunito,
+    system-ui,
+    sans-serif;
+  color: var(--brown);
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 6px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+#walkingPad,
+#walkTurn {
+  bottom: 22px;
+  gap: 5px;
+  display: grid;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#walkingPad {
+  left: 22px;
+  grid-template-columns: repeat(3, 44px);
+}
+#walkingPad button:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+#walkingPad button:not(:first-child) {
+  grid-row: 2;
+}
+#walkTurn {
+  right: 22px;
+  grid-template-columns: repeat(2, 44px);
+}
+#walkingPad button,
+#walkTurn button {
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+  border-radius: 14px;
+}
+.walking :is(#walkingPad, #walkTurn) button.down {
+  background: #37684eea;
+}
+@media (hover: hover) {
+  .walking :is(#walkingPad, #walkTurn) button:hover {
+    background: #37684eea;
+  }
+}
+#walkHint {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 11px 17px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#walkHint span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#walkHint svg {
+  width: 15px;
+  height: 15px;
+}
+#walkHint kbd {
+  font:
+    850 11px Nunito,
+    sans-serif;
+  letter-spacing: 0.6px;
+  color: #503a30;
+  background: var(--paper);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+#walkStand {
+  bottom: 22px;
+  left: 22px;
+  background: #316c54;
+  color: #fff;
+  border-radius: 24px;
+  padding: 11px 15px;
+  font-size: 14px;
+  font-weight: 900;
+  border: 1px solid #fffaed;
+}
+#walkStand svg {
+  width: 18px;
+  height: 18px;
+}
+#walkStand:hover {
+  background: #234d40;
+}
+@media (max-width: 1260px) {
+  #walkHint {
+    left: 54%;
+  }
+  #walkHint span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1010px) {
+  #walkHint span:first-child {
+    display: none;
+  }
+  #walkingPad,
+  #walkTurn {
+    bottom: 12px;
+  }
+  #walkingPad,
+  #walkHead {
+    left: 12px;
+  }
+  #walkTurn {
+    right: 12px;
+  }
+  #walkHead {
+    top: 12px;
+  }
+  #leave,
+  #roomNow {
+    height: 36px;
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  #guide {
+    padding: 12px 14px;
+  }
+  #walkStand {
+    left: 12px;
+    bottom: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 605px) and (min-width: 711px) {
+  #miniMap {
+    height: 98px;
+  }
+  #guide h3 {
+    font-size: 16px;
+  }
+  .walking aside {
+    overflow-y: auto;
+  }
+}
+@media (max-width: 920px) {
+  .walking #roomNow {
+    display: none;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
+  .walking:not(.wide) #view {
+    right: 0;
+    bottom: 34%;
+  }
+  .walking aside {
+    top: 66%;
+    width: 100%;
+    bottom: 0;
+    right: 0;
+    border-radius: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #walkPanel {
+    grid-column: 1;
+    height: 100%;
+  }
+  #guide {
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: auto;
+    height: 100%;
+    padding: 10px;
+  }
+  #guide h3 {
+    font-size: 15px;
+  }
+  #guide h3 svg {
+    display: none;
+  }
+  #resetWalk {
+    font-size: 11px;
+    gap: 3px;
+  }
+  #resetWalk svg {
+    width: 13px;
+    height: 13px;
+  }
+  #miniMap {
+    min-height: 105px;
+    height: 15vh;
+    margin: auto 0;
+  }
+  #jump {
+    font-size: 12px;
+    padding: 5px;
+    flex: none;
+  }
+  #walkingPad {
+    grid-template-columns: repeat(3, 36px);
+  }
+  #walkTurn {
+    grid-template-columns: repeat(2, 36px);
+  }
+  #walkingPad button,
+  #walkTurn button {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  #walkHint {
+    font-size: 11px;
+    padding: 8px 10px;
+    bottom: 13px;
+  }
+  #walkHint svg {
+    display: none;
+  }
+  #walkHead {
+    gap: 5px;
+  }
+  #roomNow,
+  #leave {
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+@media (max-width: 640px) {
+  .walking:has(#walkStand:not([hidden])) #walkHint {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  #walkHint {
+    display: none;
+  }
+  #guide .line {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+}
+@media (max-height: 500px) and (max-width: 710px) {
+  .walking:not(.wide) #view {
+    bottom: 0;
+    right: 36%;
+  }
+  .walking aside {
+    inset: 0 0 0 auto;
+    width: 36%;
+    display: block;
+    overflow: auto;
+  }
+  #walkPanel,
+  #guide {
+    height: auto;
+  }
+}
+@media (max-height: 500px) and (max-width: 900px) {
+  #walkHint {
+    display: none;
+  }
+}

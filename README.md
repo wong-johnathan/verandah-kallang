@@ -12,25 +12,31 @@ Seven interactive interpretations of the suggested furniture arrangements in [HD
 | [06](layout6.html) | 4-Room | 90 m² | Shelter beside the entrance | 14 |
 | [07](layout7.html) | 4-Room | 90 m² | Shelter beside the common bathroom | 14 |
 
-## Open the viewer
+## Explore the flats
 
-Download and extract the repository, then open index.html in a modern browser. All runtime assets are included. For local HTTP testing, run `python3 -m http.server 8000` in this directory and open http://localhost:8000/.
+[Open the viewer](https://verandah.johnathanwwh.com/). Choose **Layouts** to switch flats or see a dimensioned floor plan. Each layout has its own URL.
 
-- Drag to orbit the dollhouse. Scroll or pinch to zoom. Shift-drag to pan.
-- Choose **Floor plan** for the scaled drawing with room labels and a 3 m scale bar.
-- Choose **Walkthrough** in 3D view. Drag to look around and use WASD, arrow keys or the movement buttons. Press Escape to return.
-- WebGL 2 is needed for 3D. The floor plans remain available without it.
+- **Dollhouse** — Select a room label to focus. Use the rotation buttons or left and right arrows for a quarter turn. Scroll or pinch to zoom, then drag to pan. Press **0** to reset the view.
+- **Furniture** — Select an item in the model or sidebar. Choose a swatch or a custom colour. Changes stay in the current view until you download a copy.
+- **Walkthrough** — Drag to look, use WASD to move and Q or E to turn. Tap the map to move directly, or select a seat or room. Press **R** to recenter and **Escape** to leave.
+- **Controls** — Open the sliders button to adjust look sensitivity, walking speed and zoom. The browser remembers these settings.
+- **Lighting and airflow** — Try day and evening presets, blinds, fixture controls and illustrative airflow directions. The arrows are conceptual. They do not represent measured ventilation.
+- **Save** — Download the current flat as a standalone HTML file with its colours, blinds and lighting. In **Realistic** mode, the camera button exports a PNG.
+- **VR** — A compatible WebXR browser and headset are required to enter immersive mode.
+
+For local testing, run `python3 -m http.server 8000` in the repository and open http://localhost:8000/. The viewer uses local scripts, fonts and drawing assets. WebGL 2 enables 3D. Browsers without it open the 2D plans. The standalone HTML download uses HTTP to gather its assets.
 
 ## Scale and scope
 
 The 2D drawings and 3D models share plan coordinates. Horizontal scale is inferred from the 10 m bars on HDB’s block plans and matching exterior spans. Each file in `plans/` records its drawing units per metre. The viewer fits each plan separately to the screen. Use the scale bar when comparing sizes.
 
-Room boundaries and furniture footprints are estimates. Heights, colours, finishes, lighting and accessories are illustrative. Wall heights are reduced in the dollhouse for visibility. Door leaves are hidden in walkthrough mode to allow passage. The optional folding partition in layout 04 is shown dashed on the plan. Confirm all measurements on site before renovation or purchase.
+Room boundaries and furniture footprints are estimates. Heights, colours, finishes, lighting and accessories are illustrative. Wall heights are reduced in the dollhouse for visibility. Interior doors are shown open for the walkthrough. The optional folding partition in layout 04 is shown dashed on the plan. Confirm all measurements on site before renovation or purchase.
 
 ## Files
 
 - `plans/1.js` through `plans/7.js` hold layout data. Corresponding SVG files provide the floor plan views.
-- `model.js` builds the scene, and `viewer.js` controls navigation and cameras.
-- `vendor/` contains Three.js r160 and its RoundedBoxGeometry helper (MIT) and Fredoka (SIL OFL). License files are included.
+- `model.js`, `shell.js`, `furniture.js` and `finishes.js` build the architecture, furniture and materials.
+- `viewer.js` and `ui.js` handle the cameras and controls. Walkthrough, VR, furniture colours, blinds and utilities each have dedicated scripts and stylesheets.
+- `vendor/` contains Three.js r160 and its RoundedBoxGeometry helper (MIT), Fredoka and Nunito (SIL OFL) and licence notices for the Lucide icons used in `icons.js`.
 
 Independent visualisation based on HDB’s published layouts.
