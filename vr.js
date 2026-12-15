@@ -52,16 +52,11 @@ function buildVR() {
       <select id="vrStart"></select>
       <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
     </div>
-  <fieldset id="vrQuality">
-    <legend>Rendering</legend>
-    <label><input type="radio" name="vrQuality" id="vrReal" checked><span>Realistic</span></label>
-    <label><input type="radio" name="vrQuality" id="vrFast"><span>Performance</span></label>
-  </fieldset>
   </div>
   <dl class="vrGuide" aria-label="Controller guide">
     <dt>Left stick</dt><dd>Walk</dd>
     <dt>Right stick</dt><dd>Snap turn</dd>
-    <dt>Point + trigger</dt><dd>Sit, lie down, adjust blinds or teleport</dd>
+    <dt>Point + trigger</dt><dd>Sit, lie down or teleport</dd>
     <dt><kbd>A</kbd> or <kbd>X</kbd></dt><dd>Stand up</dd>
     <dt><kbd>B</kbd> or <kbd>Y</kbd></dt><dd>Open the menu to switch rooms or exit VR</dd>
   </dl>
@@ -106,7 +101,6 @@ function buildVR() {
           )
         : start.value;
     if (startRoom !== "Entry") url.searchParams.set("room", startRoom);
-    if ($("vrFast").checked) url.searchParams.set("performance", "1");
     url.hash = "vr";
     return url.href;
   }
@@ -132,7 +126,6 @@ function buildVR() {
           : rooms.includes(params.get("room"))
             ? params.get("room")
             : "Entry";
-    if (params.get("performance") === "1") $("vrFast").checked = true;
     enter.disabled = true;
     enter.textContent = "Enter VR";
     enter.hidden = copy.hidden = secure.hidden = true;
@@ -171,7 +164,7 @@ function buildVR() {
       copy.querySelector("span").textContent = "Copy the selected link";
     }
   };
-  start.onchange = $("vrQuality").onchange = updateLink;
+  start.onchange = updateLink;
   $("vrButton").onclick = open;
   $("closeVR").onclick = () => launch.close();
   launch.addEventListener("click", (e) => {
@@ -543,23 +536,6 @@ function buildVR() {
           seat.seat = key;
         }
       }
-    for (const blind of flat.blinds || []) {
-      targets.push({
-        blind,
-        box: new THREE.Box3(
-          new Vec(
-            blind.x - blind.width / 2,
-            0.85 * plan.unitsPerMetre,
-            blind.z - 3,
-          ),
-          new Vec(
-            blind.x + blind.width / 2,
-            2.42 * plan.unitsPerMetre,
-            blind.z + 4,
-          ),
-        ).applyMatrix4(flat.root.matrixWorld),
-      });
-    }
     function aim() {
       if (board.visible) {
         const hit = ray.intersectObject(board, false)[0];
@@ -589,12 +565,6 @@ function buildVR() {
           distance,
           title: slots.get(target.seat).label,
           action: () => jump(v, target.seat),
-        };
-      if (target?.blind)
-        return {
-          distance,
-          title: "Adjust blind",
-          action: () => blinds.pick({ object: target.blind.group }),
         };
       if (!target && floor > 0 && floor < 6.4) {
         const { x, z } = r.at(floor, contact);
@@ -669,7 +639,6 @@ function buildVR() {
     if (active !== v) return;
     renderer.setAnimationLoop(null);
     renderer.xr.enabled = false;
-    renderer.shadowMap.enabled = v.shadows;
     renderer.shadowMap.needsUpdate = true;
     v.rig.removeFromParent();
     v.ui.removeFromParent();
@@ -721,10 +690,7 @@ function buildVR() {
       renderer.render(scene, v.eye);
     } catch (error) {
       console.error("VR frame failed", error);
-      end(
-        v,
-        "VR stopped. Try Performance mode or restart the headset browser.",
-      );
+      end(v, "VR stopped. Restart the headset browser to try again.");
     }
   }
   async function begin() {
@@ -741,7 +707,6 @@ function buildVR() {
       const v = (active = {
         session,
         previous: mode,
-        shadows: renderer.shadowMap.enabled,
         resources: new Set(),
         rig: new THREE.Group(),
         ui: new THREE.Group(),
@@ -766,12 +731,10 @@ function buildVR() {
       scene.updateMatrixWorld(true);
       jump(v, start.value);
       v.update = controls(v);
-      const high = $("vrReal").checked;
-      renderer.shadowMap.enabled = high && v.shadows;
       renderer.xr.enabled = true;
       renderer.xr.setReferenceSpaceType("local-floor");
-      renderer.xr.setFramebufferScaleFactor(high ? 0.93 : 0.75);
-      renderer.xr.setFoveation(high ? 0.45 : 0.68);
+      renderer.xr.setFramebufferScaleFactor(0.83);
+      renderer.xr.setFoveation(0.58);
       session.addEventListener("select", (e) => {
         v.pressed = e.inputSource;
       });

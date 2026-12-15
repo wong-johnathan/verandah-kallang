@@ -148,7 +148,7 @@ function buildWalk() {
   $("walkPanel").innerHTML = `<section id="guide">
     <div class="line"><h3>${icon("map")}Floor map</h3><button id="resetWalk" title="Return to the selected view (R)">${icon("locate-fixed")}Recenter</button></div>
     <canvas id="miniMap" width="620" height="420" aria-label="Tap open floor to move there, or choose a room below" title="Click a room to move there"></canvas>
-    <select id="jump" aria-label="Jump to a room, chair or bed"><option value="">Room or seat…</option></select>
+    <select id="jump" aria-label="Jump to a room, window or seat"><option value="">Jump to…</option></select>
   </section>`;
   const map = $("miniMap"),
     mc = map.getContext("2d");
@@ -267,7 +267,33 @@ function buildWalk() {
     requestDraw();
     return true;
   }
+  const outlooks = new Map();
+  // Keep a clear view of the window even when a sofa or bed blocks the
+  // preferred standing point. All positions use the same walkable floor.
+  function lookOut(id) {
+    const { x, z, room } = outlooks.get(id);
+    let best = Infinity,
+      point;
+    for (let dz = 0.75; dz <= 2.7; dz += 0.1)
+      for (let dx = -1.1; dx <= 1.1; dx += 0.1) {
+        const px = x + k * dx,
+          pz = z + k * dz;
+        const score = Math.abs(dx + 0.15) + Math.abs(dz - 2.2) * 0.65;
+        if (score < best && roomAt(px, pz) === room && free(px, pz)) {
+          best = score;
+          point = [px, pz];
+        }
+      }
+    if (!point) return goTo(room);
+    const [px, pz] = point;
+    if (!teleport(px / k, pz / k, Math.atan2(px - x, pz - z))) return false;
+    resetTarget = id;
+    pitch = -0.025;
+    lens = 61;
+    return true;
+  }
   function goTo(name) {
+    if (outlooks.has(name)) return lookOut(name);
     if (seats.has(name)) return sit(name);
     const room = zones.find((r) => r[0] === name);
     if (!room) return false;
@@ -385,6 +411,16 @@ function buildWalk() {
       (name) => new Option(name, name),
     ),
   );
+  const windows = document.createElement("optgroup");
+  windows.label = "Window views";
+  for (const { main, x, z } of flat.bays) {
+    if (!main) continue;
+    const room = roomAt(x, z + k * 0.25);
+    const id = "window/" + outlooks.size;
+    outlooks.set(id, { x, z, room });
+    windows.append(new Option(room + " window", id));
+  }
+  $("jump").append(windows);
   const seatGroup = document.createElement("optgroup");
   seatGroup.label = "Sit or lie down";
   for (const [id, spot] of seats) seatGroup.append(new Option(spot.label, id));
@@ -474,7 +510,8 @@ function buildWalk() {
     )
       return;
     if (e.code === "Escape") {
-      if (seat) stand();
+      if (!$("cameraTray").hidden) $("closeCamera").click();
+      else if (seat) stand();
       else setMode("cube");
       return;
     }
@@ -510,8 +547,6 @@ function buildWalk() {
   function actionAt(e) {
     const hit = pick(e);
     if (!hit) return null;
-    if (hit.object.userData.blindId != null)
-      return { label: "Adjust blind", run: () => blinds.pick(hit) };
     const id = hit.object.material.userData.paintId;
     if (!flat.fittings.visible || !id) return null;
     let nearest = Infinity,

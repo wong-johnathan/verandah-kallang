@@ -44,13 +44,9 @@ const entryMarkup = `
 <button id="right" title="Rotate right 90°" aria-label="Rotate right 90°" data-icon="rotate-cw"></button><i></i>
 <button id="out" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button><span id="zoom">100%</span>
 <button id="in" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button><i></i><button id="fit" title="Fit to view" aria-label="Fit to view" data-icon="scan"></button></nav>
-<div id="styleTools" class="pill" role="group" aria-label="Rendering">
- <button id="styleButton" data-icon="aperture" aria-label="Realistic rendering" aria-pressed="false"><span id="styleLabel">Realistic</span></button>
- <button id="cameraButton" data-icon="camera" aria-label="Render settings and save PNG" aria-haspopup="true" aria-controls="cameraTray" aria-expanded="false" title="Exposure and PNG export"></button>
-</div>
-
-<div id="cameraTray" hidden role="region" aria-label="Render settings">
- <div class="line"><h3>Save this view</h3><button id="closeCamera" data-icon="x" aria-label="Close render settings"></button></div>
+<button class="pill" id="cameraButton" data-icon="camera" aria-label="Save this view as a PNG" aria-controls="cameraTray" aria-expanded="false" title="Save this view as a PNG"></button>
+<div id="cameraTray" hidden role="region" aria-label="Save this view">
+ <div class="line"><h3>Save this view</h3><button id="closeCamera" data-icon="x" aria-label="Close image settings"></button></div>
  <label for="exposure">Exposure<output id="evValue">0.0 EV</output></label>
  <div class="line"><input id="exposure" type="range" min="-1.5" max="1.5" step=".1" value="0"><button id="normalLight" data-icon="rotate-ccw" title="Reset exposure" aria-label="Reset exposure"></button></div>
  <label>Longest edge<select id="renderPixels"><option value="1280">1280 px</option><option value="2048" selected>2048 px</option><option value="2560">2560 px</option></select></label>
@@ -89,7 +85,7 @@ const entryMarkup = `
  <p>Layout 0${plan.id} · ${selected[1]}</p>
  <table><tr><td>Internal area</td><td>${plan.inside} m²</td></tr><tr><td>Including A/C ledge</td><td>${plan.area} m²</td></tr></table>
  <p>${plan.description}</p><p>${plan.note}</p>
- <p>Based on <a href="${brochure}" target="_blank" rel="noopener">HDB’s October 2023 brochure, page ${plan.page}</a>. Dimensions are estimated from the block plans. Heights, colours, lighting and airflow are illustrative. Verify measurements on site.</p>
+ <p>Based on <a href="${brochure}" target="_blank" rel="noopener">HDB’s October 2023 brochure, page ${plan.page}</a>. Dimensions are estimated from the block plans. Heights, colours, lighting and airflow are illustrative. The riverside scenery is an imagined view. Verify measurements on site.</p>
  <button data-icon="map" id="seePlan" class="action">View floor plan</button>
 </dialog>
 <dialog id="controls" aria-labelledby="controlTitle">

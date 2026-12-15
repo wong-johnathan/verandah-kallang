@@ -170,13 +170,7 @@ function batchGeometry(group, independent) {
   const toLocal = group.matrixWorld.clone().invert();
   const batches = new Map();
   function collect(o) {
-    if (
-      o.userData.dynamic ||
-      o.userData.blindId != null ||
-      independent.has(o) ||
-      !o.visible
-    )
-      return;
+    if (o.userData.dynamic || independent.has(o) || !o.visible) return;
     if (
       o.isMesh &&
       !o.isInstancedMesh &&

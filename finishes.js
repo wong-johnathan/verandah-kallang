@@ -130,42 +130,107 @@ function createFinishes(k) {
       }
     grain(c, s, 40, true);
   });
-  // A distant, illustrative skyline behind the glazing.
-  const panorama = paint(512, (c, s) => {
-    const sky = c.createLinearGradient(0, 0, 0, s);
-    sky.addColorStop(0, "#87c4e9");
-    sky.addColorStop(0.56, "#fffbea");
-    sky.addColorStop(1, "#bddccb");
-    c.fillStyle = sky;
-    c.fillRect(0, 0, s, s);
-    for (let layer = 0; layer < 3; layer++) {
-      for (let x = 0; x < s;) {
-        const w = 25 + random() * 65,
-          y = 155 + layer * 82 + random() * 120;
-        c.fillStyle = ["#cfdfdf", "#bbcfd0", "#a6c0c5"][layer];
-        c.fillRect(x, y, w, s - y);
-        c.fillStyle = "#f7faf69c";
-        c.fillRect(x, y, w * 0.72, s - y);
-        c.fillStyle = "#80a2af66";
-        for (let a = x + 4; a < x + w * 0.68; a += 10)
-          for (let b = y + 6; b < s; b += 12) c.fillRect(a, b, 6, 7);
-        x += w + random() * 18;
-      }
-    }
-    for (let i = 0; i < 500; i++) {
-      c.fillStyle = ["#91b09a", "#799c8f", "#bbcb98", "#95b898"][i % 4];
-      c.beginPath();
-      c.arc(random() * s, 438 + random() * 93, random() * 24, 0, Math.PI * 2);
-      c.fill();
-    }
-  });
   return {
     floor,
     cloth,
     oak: new THREE.MeshStandardMaterial({ map: wood }),
     rug: new THREE.MeshStandardMaterial({ map: rug }),
-    sky: new THREE.MeshBasicMaterial({ map: panorama, side: THREE.DoubleSide }),
+    sky: createWindowView(),
   };
+}
+
+// Share the same two panoramas across the flat and its standalone download.
+const windowViews = ["riverside-day.webp", "riverside-dusk.webp"];
+
+function createWindowView() {
+  const loader = new THREE.TextureLoader();
+  const uniforms = {
+    image: { value: null },
+    ready: { value: false },
+    tint: { value: new THREE.Color() },
+    centre: { value: new THREE.Vector3() },
+  };
+  const material = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms,
+    vertexShader: `
+      varying vec3 point;
+      varying vec2 right;
+      varying vec2 pane;
+      void main() {
+        point = (modelMatrix * vec4(position, 1.)).xyz;
+        right = normalize(modelMatrix[0].xz);
+        pane = uv;
+        gl_Position = projectionMatrix * viewMatrix * vec4(point, 1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D image;
+      uniform bool ready;
+      uniform vec3 tint, centre;
+      varying vec3 point;
+      varying vec2 right;
+      varying vec2 pane;
+
+      // Ease into the edge of the painting for steep angles at the glass.
+      // Keep the centre undistorted and avoid tiling or hard borders.
+      float projectAngle(float origin, float offset) {
+        float room = offset < 0. ? origin : 1. - origin;
+        return origin + room * offset / length(vec2(room, offset));
+      }
+      void main() {
+        vec3 colour = tint;
+        if (ready) {
+          vec2 uv;
+          if (isOrthographic) {
+            // A softer reflection reads as glass at dollhouse scale.
+            uv = vec2(.5 + dot(point.xz - centre.xz, right) * .055, .25 + .68 * pane.y);
+          } else {
+            // Project the eye ray, rather than a copy of the painting on each
+            // pane. Nearby treetops shift more than the distant skyline.
+            vec3 ray = normalize(point - cameraPosition);
+            float distanceInv = mix(.028, .049, smoothstep(.0, .5, -ray.y));
+            vec3 view = ray + (cameraPosition - centre) * distanceInv;
+            float across = dot(view.xz, right);
+            float forward = dot(view.xz, vec2(right.y, -right.x));
+            float azimuth = atan(across, max(.001, forward));
+            float elevation = atan(view.y, length(view.xz));
+            // The long wall overlooks the river. End windows face the banks.
+            float focus = right.x > .5 ? .475 : right.x < -.5 ? .70 : .32;
+            uv.x = projectAngle(focus, azimuth * .46);
+            uv.y = elevation > 0. ? .57 + elevation : projectAngle(.57, elevation * 1.15);
+          }
+          colour = texture2D(image, uv).rgb;
+          // The zenith continues the clear sky above the cloud line.
+          vec3 zenith = texture2D(image, vec2(.65, .985)).rgb;
+          colour = mix(colour, zenith, smoothstep(.79, 1., uv.y));
+          if (isOrthographic) colour = mix(colour, tint, .52);
+        }
+        gl_FragColor = vec4(colour, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const views = [];
+  let selected;
+  function show() {
+    uniforms.image.value = views[selected] || null;
+    uniforms.ready.value = !!views[selected];
+    requestDraw();
+  }
+  material.setLight = (night) => {
+    uniforms.tint.value.set(night ? 0x536d90 : 0xbdd7e0);
+    selected = Number(night);
+    show();
+  };
+  windowViews.forEach((name, index) => {
+    loader.load(bundled?.views?.[index] || name, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      views[index] = texture;
+      if (selected === index) show();
+    });
+  });
+  return material;
 }
 
 // A small volume stores nearby solid surfaces. Sample it at two distances

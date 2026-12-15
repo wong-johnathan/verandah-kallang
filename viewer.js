@@ -17,7 +17,6 @@ let mode = "cube",
   activeTab = "furniture",
   previousTab = "furniture",
   night = false,
-  real = false,
   inVR = false;
 let scene,
   camera,
@@ -28,7 +27,6 @@ let scene,
   fill,
   walk,
   palette,
-  blinds,
   utilities,
   framePending = false,
   labelsOn = true;
@@ -154,13 +152,12 @@ function light() {
   const ev = 2 ** Number($("exposure").value);
   sky.color.set(night ? 0xafb6ff : 0xfffcf7);
   sky.groundColor.set(night ? 0xf59974 : 0xffdfc6);
-  sky.intensity = ev * (night ? 0.63 : real ? 1.38 : 1.88);
-  sun.intensity = ev * (night ? 0.32 : real ? 2.08 : 1.55);
+  sky.intensity = ev * (night ? 0.63 : 1.88);
+  sun.intensity = ev * (night ? 0.32 : 1.55);
   sun.color.set(night ? 0xcbd4ff : 0xfff5eb);
   fill.color.set(night ? 0xffae70 : 0xfff8ef);
-  fill.intensity = ev * (night ? 0.42 : 0.42);
-  flat.skyMaterial?.color.set(night ? 0x425476 : 0xffffff);
-  flat.reflectionMaterial?.color.set(night ? 0x536d90 : 0xbdd7e0);
+  fill.intensity = ev * 0.42;
+  flat.skyMaterial.setLight(night);
   scene.background =
     mode === "walk" ? new THREE.Color(night ? 0x393450 : 0xdde7ee) : null;
   requestDraw();
@@ -175,21 +172,6 @@ function setNight(value) {
     light();
     utilities?.setNight(night);
   }
-}
-function setReal(value) {
-  if (!value) $("closeCamera").click();
-  real = !!value;
-  document.body.classList.toggle("real", real);
-  $("styleButton").setAttribute("aria-pressed", real);
-
-  $("styleButton").title = real
-    ? "Return to illustrated view"
-    : "Switch to realistic lighting";
-  sun.shadow.radius = real ? 4.8 : 2.7;
-  renderer.toneMapping = real ? THREE.AgXToneMapping : THREE.NoToneMapping;
-  renderer.toneMappingExposure = 1.32;
-  renderer.shadowMap.needsUpdate = true;
-  light();
 }
 function openTab(tab) {
   if (!flat) tab = "layouts";
@@ -249,6 +231,7 @@ function init() {
   flat.rooms = roomData;
   const bounds = new THREE.Box3().setFromObject(flat.shell);
   const center = bounds.getCenter(new THREE.Vector3());
+  flat.skyMaterial.uniforms.centre.value.set(center.x, 1.45, center.z);
   sky = new THREE.HemisphereLight();
   sun = new THREE.DirectionalLight();
   fill = new THREE.DirectionalLight();
@@ -267,6 +250,7 @@ function init() {
     far: 30,
   });
   sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.radius = 2.7;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.012;
@@ -274,22 +258,18 @@ function init() {
   rooms();
   palette = buildPalette(flat, plan);
   walk = buildWalk();
-  blinds = buildBlinds(flat);
   utilities = buildUtilities(flat, plan);
   $("reset").onclick = () => {
     palette.reset();
-    blinds.restore([]);
     utilities.restore({ mood: night ? 1 : 0 });
     toggleFurniture(true);
-    message("Furniture, blinds and fixtures reset");
+    message("Furniture and fixtures reset");
   };
-  $("reset").title = "Reset furniture, blinds and fixtures";
+  $("reset").title = "Reset furniture and fixtures";
   setMode("cube");
   setNight(!!bundled?.night);
-  setReal(!!bundled?.real);
   if (bundled) {
     palette.restore(bundled.colors);
-    blinds.restore(bundled.blinds);
     utilities.restore(bundled.utilities);
     toggleFurniture(bundled.furniture !== false);
     toggleLabels(bundled.labels !== false);
@@ -351,7 +331,6 @@ function setMode(next) {
   $("sceneView").setAttribute("aria-pressed", !flatView);
   $("plan").setAttribute("aria-pressed", flatView);
   $("closeCamera").click();
-  blinds?.close();
   if (renderer) renderer.domElement.hidden = flatView;
   if (!walking && !wasWalk) {
     resetView();
@@ -529,9 +508,7 @@ $("back").onclick = () => showRoom(null);
 $("sofa").onclick = () => toggleFurniture(!flat.fittings.visible);
 $("night").onclick = () => setNight(!night);
 $("tags").onclick = () => toggleLabels(!labelsOn);
-$("styleButton").onclick = () => setReal(!real);
 $("cameraButton").onclick = () => {
-  blinds.close();
   $("cameraTray").hidden = !$("cameraTray").hidden;
   $("cameraButton").setAttribute("aria-expanded", !$("cameraTray").hidden);
 };
@@ -595,10 +572,8 @@ $("save").onclick = async () => {
   try {
     const state = {
       night,
-      real,
       colors: palette.save(),
       utilities: utilities.save(),
-      blinds: blinds.save(),
       furniture: flat.fittings.visible,
       labels: labelsOn,
     };
@@ -618,6 +593,11 @@ $("save").onclick = async () => {
           resource(base + "plans/" + (i + 1) + ".svg", true),
         ),
       ));
+    const views =
+      bundled?.views ||
+      (await Promise.all(
+        windowViews.map((name) => resource(base + name, true)),
+      ));
     let styles = bundled?.styles;
     if (!styles) {
       styles = (
@@ -631,7 +611,7 @@ $("save").onclick = async () => {
       }
     }
     // The same script tags are reused on subsequent saves rather than nested.
-    const data = JSON.stringify({ ...state, drawings }).replaceAll(
+    const data = JSON.stringify({ ...state, drawings, views }).replaceAll(
       "<",
       "\\u003c",
     );
@@ -714,10 +694,7 @@ stage.addEventListener("pointermove", (e) => {
       cancelAnimationFrame(hoverTask);
       hoverTask = requestAnimationFrame(() => {
         if (!lastHover || mode !== "cube") return;
-        const hit = pick(lastHover);
-        const hovered = palette.hover(hit);
-        const text =
-          hit?.object.userData.blindId != null ? "Adjust blind" : hovered;
+        const text = palette.hover(pick(lastHover));
         stage.style.cursor = text ? "pointer" : zoom > 1 ? "grab" : "default";
         showTip(text, lastHover.clientX, lastHover.clientY + 6);
       });
@@ -769,7 +746,6 @@ stage.addEventListener("pointerup", (e) => {
   stage.style.cursor = zoom > 1 ? "grab" : "default";
   if (mode !== "cube" || dragged) return;
   const hit = pick(e);
-  if (hit && blinds.pick(hit)) return;
   if (hit && palette.pick(hit)) openTab("furniture");
 });
 stage.onwheel = (e) => {

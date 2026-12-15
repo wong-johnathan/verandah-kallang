@@ -598,44 +598,17 @@ body:not(.walking) .walkOnly,
   color: #8a5317;
   background: #ffe7b0;
 }
-#styleTools {
+#cameraButton {
   position: absolute;
   bottom: calc(var(--gap) + 5px);
-  left: calc(var(--gap) + 8px);
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
+  left: calc(var(--gap) + 5px);
+  height: 42px;
+  width: 42px;
 }
-#styleTools button {
-  height: 39px;
-  padding: 0 14px;
-  border-radius: 40px;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 880;
-}
-#styleTools #styleButton[aria-pressed="true"] {
-  color: white;
-  background: #386d59;
-}
-#styleTools #styleButton[aria-busy="true"] svg {
-  animation: loadStyle 1.3s linear infinite;
-}
-@keyframes loadStyle {
-  to {
-    transform: rotate(360deg);
-  }
-}
-#styleTools #cameraButton {
-  width: 39px;
-  padding: 0;
-}
-#styleTools button:hover {
-  background: #f3e9d8;
-}
-body:not(.real) #cameraButton {
-  display: none;
+#cameraButton[aria-expanded="true"] {
+  color: var(--green);
+  background: #e1f3df;
+  border-color: #c5dfbf;
 }
 #cameraTray {
   position: absolute;
@@ -700,153 +673,71 @@ body:not(.real) #cameraButton {
   opacity: 0.7;
 }
 #cameraTray svg,
-#styleTools svg {
+#cameraButton svg {
   width: 18px;
   height: 18px;
 }
-.walking #styleTools {
-  left: auto;
+.walking #cameraButton {
+  top: 74px;
   bottom: auto;
-  right: 182px;
-  top: 20px;
-  padding: 2px;
-}
-.walking #styleTools button {
-  height: 36px;
+  left: 20px;
 }
 .walking #cameraTray {
-  top: 76px;
+  top: 128px;
   bottom: auto;
-  left: auto;
-  right: 120px;
+  left: 20px;
 }
-.real:not(.walking) {
-  background-color: #e3dacf;
-  background-size: cover;
-  background-image: radial-gradient(ellipse at 42% 47%, #faf5ef, #ded2c3);
-}
-.real.night:not(.walking) {
-  background-image: radial-gradient(ellipse at 46% 43%, #736958, #333945);
-}
-@media (max-width: 1120px) {
-  #styleTools {
+@media (max-width: 1010px) {
+  .walking #cameraButton {
+    top: 57px;
     left: 12px;
+    width: 38px;
+    height: 38px;
   }
-  #styleTools button {
-    font-size: 12px;
-    padding: 0 8px;
-  }
-  #styleTools #cameraButton {
-    width: 32px;
-  }
-  .walking #styleTools {
-    right: 166px;
-  }
-}
-@media (max-width: 1040px) {
-  .walking #styleTools {
-    right: 155px;
-  }
-  #styleTools #styleLabel {
-    display: none;
-  }
-  #styleTools button {
-    gap: 0;
-    padding: 0;
-    width: 34px;
-  }
-}
-@media (max-width: 920px) {
-  .walking #roomNow {
-    display: none;
-  }
-  body:not(.walking) #styleTools {
-    bottom: auto;
-    top: 78px;
-    left: 15px;
-  }
-  #styleTools button,
-  #styleTools #cameraButton {
-    height: 32px;
-    width: 32px;
-  }
-  .walking #styleTools {
-    top: 12px;
-    right: 144px;
-  }
-  .walking #tools button,
-  .walking #tools #night {
-    width: 34px;
-    height: 34px;
-  }
-  #cameraTray,
   .walking #cameraTray {
     left: 12px;
-    right: auto;
-    top: 126px;
-    bottom: auto;
+    top: 105px;
   }
-  .walking #cameraTray {
-    top: 62px;
+}
+@media (max-width: 965px) {
+  body:not(.walking) #cameraButton {
+    left: 14px;
+    bottom: 90px;
+  }
+  body:not(.walking) #cameraTray {
+    left: 14px;
+    bottom: 142px;
   }
 }
 @media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
-  body:not(.walking) #styleTools {
-    top: 60px;
-    left: 10px;
-    padding: 2px;
+  body:not(.walking) #cameraButton {
+    left: 11px;
+    bottom: 58px;
+    width: 34px;
+    height: 34px;
   }
-  #styleTools button,
-  #styleTools #cameraButton {
-    height: 29px;
-    width: 29px;
+  body:not(.walking) #cameraTray {
+    left: 11px;
+    bottom: 102px;
   }
-  #styleTools svg {
-    width: 16px;
-    height: 16px;
-  }
-  .walking #styleTools {
-    right: 134px;
-  }
-  #cameraTray {
-    top: 102px;
-  }
-}
-@media (max-width: 500px) {
-  .walking #styleTools {
-    right: 111px;
-  }
-  .walking #tools button,
-  .walking #tools #night {
-    width: 29px;
-    height: 33px;
-  }
-  .walking #cameraTray {
-    top: 58px;
+  .walking #cameraButton {
+    width: 35px;
+    height: 35px;
   }
   #cameraTray {
     padding: 13px;
   }
 }
-@media (max-width: 920px) {
-  body:not(.walking):has(#back[hidden]) #styleTools #styleLabel {
-    display: inline;
+@media (max-height: 530px) and (orientation: landscape) {
+  body:not(.walking) #cameraButton {
+    left: 7px;
+    bottom: 43px;
+    width: 32px;
+    height: 32px;
   }
-  body:not(.walking):has(#back[hidden]) #styleTools #styleButton {
-    width: auto;
-    gap: 5px;
-    font-size: 11px;
-    padding: 0 9px;
-  }
-}
-@media (max-height: 550px) {
-  #cameraTray,
-  .walking #cameraTray {
-    left: auto;
-    right: 12px;
-    top: 53px;
-    max-height: 75%;
-    overflow: auto;
+  body:not(.walking) #cameraTray {
+    left: 7px;
+    bottom: 81px;
   }
 }
 #tools #vrButton {
@@ -860,7 +751,7 @@ body:not(.real) #cameraButton {
 .walking #tools #vrButton {
   position: fixed;
   top: 74px;
-  left: 139px;
+  left: 72px;
 }
 .walking #vrButton span {
   display: none;
@@ -868,7 +759,7 @@ body:not(.real) #cameraButton {
 @media (max-width: 1010px) {
   .walking #tools #vrButton {
     top: 57px;
-    left: 116px;
+    left: 58px;
     width: 38px;
     height: 38px;
   }
@@ -876,7 +767,7 @@ body:not(.real) #cameraButton {
 @media (max-width: 710px) {
   .walking #tools #vrButton {
     top: 57px;
-    left: 107px;
+    left: 55px;
     width: 35px;
     height: 35px;
   }
@@ -975,8 +866,7 @@ h3 {
 .flat
   :is(
     #labels,
-    #blindsButton,
-    #styleTools,
+    #cameraButton,
     #back,
     #left,
     #right,
@@ -1206,11 +1096,6 @@ h3 {
   max-height: 65%;
   overflow: auto;
 }
-#walkAir {
-  position: absolute;
-  right: 0;
-  top: 53px;
-}
 .walking .switchView,
 .walking .top {
   display: none !important;
@@ -1224,7 +1109,7 @@ h3 {
 #tools #walkAir {
   position: fixed;
   top: 74px;
-  left: 191px;
+  left: 124px;
 }
 @media (max-width: 1170px) {
   #tools span {
@@ -1245,7 +1130,7 @@ h3 {
 @media (max-width: 1010px) {
   #tools #walkAir {
     top: 57px;
-    left: 162px;
+    left: 104px;
     width: 38px;
     height: 38px;
   }
@@ -1350,7 +1235,7 @@ h3 {
     display: none;
   }
   #tools #walkAir {
-    left: 150px;
+    left: 98px;
     top: 57px;
     width: 35px;
     height: 35px;
@@ -1643,11 +1528,6 @@ header .interior {
     gap: 3px;
     margin-top: 0;
   }
-  body:not(.walking) #styleTools {
-    left: 5px;
-    top: 40px;
-    bottom: auto;
-  }
   body:not(.walking) #quick {
     right: 7px;
     bottom: 43px;
@@ -1687,46 +1567,23 @@ header .interior {
     right: 12px;
   }
 }
-@media (max-width: 1120px) {
-  .walking #styleTools {
-    right: 175px;
-  }
-}
 @media (max-width: 1010px) {
   .walking #tools :is(#night, #expandView, #walkLights) {
     height: 36px;
     width: 36px;
   }
-  .walking #styleTools {
-    top: 12px;
-    right: 145px;
-  }
 }
 @media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
   .walking #tools #vrButton {
-    left: 107px;
+    left: 55px;
     top: 57px;
     width: 35px;
     height: 35px;
-  }
-  .walking #styleTools {
-    right: 135px;
   }
 }
 @media (max-width: 500px) {
   .walking #tools :is(#night, #expandView, #walkLights) {
     height: 34px;
     width: 29px;
-  }
-  .walking #styleTools {
-    right: 115px;
-  }
-}
-@media (max-height: 530px) and (orientation: landscape) {
-  body:not(.walking) #view #blindsButton {
-    top: 40px;
-    right: 7px;
-    font-size: 11px;
-    height: 32px;
   }
 }

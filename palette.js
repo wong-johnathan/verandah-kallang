@@ -490,7 +490,6 @@ function buildPalette(flat, plan) {
     hovered: () => !!over,
     outline(renderer, scene, camera) {
       if (!flat.fittings.visible || !container.getClientRects().length) return;
-      if (!over && document.body.classList.contains("real")) return;
       drawOutline(renderer, scene, camera, (over || chosen)?.meshes, !!over);
     },
   };

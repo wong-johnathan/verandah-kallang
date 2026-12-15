@@ -20,7 +20,6 @@ function buildShell(ctx, plan) {
     finishes,
     setParent,
   } = ctx;
-  const blinds = [];
   const small = plan.id < 3,
     flex = plan.id < 5,
     three = plan.id === 5;
@@ -146,7 +145,6 @@ function buildShell(ctx, plan) {
   );
   roof.rotation.x = -Math.PI / 2;
   roof.castShadow = false;
-  const reflectionMaterial = new THREE.MeshBasicMaterial({ color: 0xb2ccdb });
   const plaster = "#f5eee2",
     cap = "#f7e5cd",
     frames = "#535c5b",
@@ -164,7 +162,7 @@ function buildShell(ctx, plan) {
     color: "#badbe4",
     roughness: 0.14,
     transparent: true,
-    opacity: 0.2,
+    opacity: 0.045,
     depthWrite: false,
   });
   const walls = [],
@@ -240,7 +238,7 @@ function buildShell(ctx, plan) {
     bay.position.set(x, 0, z);
     bay.rotation.y = (-a * Math.PI) / 180;
     bay.userData.dynamic = true;
-    bays.push({ bay, x: x + (a ? 0 : w / 2), z: z + (a ? w / 2 : 0) });
+    bays.push({ bay, main, x: x + (a ? 0 : w / 2), z: z + (a ? w / 2 : 0) });
     shell.add(bay);
     setParent(bay);
     {
@@ -267,43 +265,10 @@ function buildShell(ctx, plan) {
           (sill + top) * k * 0.5,
           side * 1.5,
         );
+        if (side > 0) backdrop.rotation.y = Math.PI;
         backdrop.castShadow = backdrop.receiveShadow = false;
       }
       if (main) {
-        const index = blinds.length;
-        const names = small
-          ? ["Living room", "Bedroom"]
-          : flex
-            ? ["Bedroom", "Living room"]
-            : three
-              ? ["Main bedroom", "Bedroom 2", "Living room"]
-              : ["Main bedroom", "Bedroom 2", "Bedroom 3", "Living room"];
-        // Use a single suspended panel for both scaled and walk-through
-        // windows. The dedicated group stays separate from static batches.
-        const fabric = finishes.cloth("#fff4dd");
-        box(-0.6, 2, w + 1.2, 7, 2.345, 0.112, "#e6dbc5", 1.1);
-        const panel = box(0.2, 5.2, w - 0.4, 1, 0, 1, fabric);
-        // The exterior face remains visible when the cutaway is turned.
-        const backing = box(0.6, -2.15, w - 1.2, 0.2, 0, 1, fabric);
-        backing.castShadow = false;
-        const bar = box(0.4, 4.7, w - 0.8, 2, 0, 0.036, "#e4d2b4");
-        const edging = box(0.4, 4.65, w - 0.8, 2.1, 0, 0.01, "#987855");
-        const update = (drop) => {
-          const span = (2.35 - sill) * drop;
-          panel.visible = span > 0.001;
-          panel.position.y = k * (2.35 - span * 0.5);
-          panel.scale.y = Math.max(0.001, span * k);
-          backing.visible = panel.visible;
-          backing.position.y = panel.position.y;
-          backing.scale.y = panel.scale.y;
-          bar.position.y = k * (2.341 - span);
-          edging.position.y = k * (2.318 - span);
-        };
-        update(0);
-
-        const pane = box(0, -0.1, w, 0.2, sill, top - sill, reflectionMaterial);
-        pane.castShadow = false;
-        leaves.push(pane);
         for (let i = 0; i < panes; i++) {
           const shine = box(
             ((i + 0.42) * w) / panes,
@@ -322,15 +287,6 @@ function buildShell(ctx, plan) {
           leaves.push(shine);
         }
         box(0, 1.8, w, 1.1, 1.35, 0.042, frames);
-        bay.traverse((o) => (o.userData.blindId = index));
-        blinds.push({
-          name: names[index],
-          x: x + w / 2,
-          z,
-          width: w,
-          update,
-          group: bay,
-        });
         setParent(ceiling);
         local(x, z, 0, () => curtains(w));
       }
@@ -513,13 +469,11 @@ function buildShell(ctx, plan) {
   setParent(root);
   return {
     ceiling,
-    blinds,
     rim: boundary,
     walls,
     bays,
     plaster,
     cap,
     skyMaterial: finishes.sky,
-    reflectionMaterial,
   };
 }
