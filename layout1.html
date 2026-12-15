@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Layout 01 · Verandah @ Kallang</title>
+    <link rel="stylesheet" href="viewer.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+            <rect width="48" height="48" rx="15" fill="#3c785f" />
+            <path
+              d="M8 24 24 10 40 24M13 21v15h22V21"
+              stroke="#fffaea"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3.2"
+            />
+            <path fill="#ffda91" d="M21 26h6v10h-6z" />
+          </svg>
+          <div>
+            <h1>Verandah @ Kallang</h1>
+            <div class="sub">
+              2-Room Flexi · Type 1 <i></i> 36 m² interior
+              <button
+                id="info"
+                title="Layout details"
+                aria-label="Layout details"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22a10 10 0 1 0-.01 0M12 11v5m0-9v.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button id="walk" title="Walkthrough" aria-label="Walkthrough">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M14 4a1.5 1.5 0 1 0 0 .01 M5 13l2-4 5-2 4 5 4 1 M12 7l-2 7 5 3 1 5 M10 14l-2 5-4 2"
+            /></svg
+          >Walkthrough
+        </button>
+      </header>
+      <div id="stage">
+        <img id="drawing" src="plans/1.svg" alt="Scaled HDB layout 1" hidden />
+      </div>
+      <div class="modes">
+        <button id="cube" title="3D view" aria-label="3D view">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2 2 7v10l10 5 10-5V7zM2 7l10 5 10-5m-10 5v10" /></svg
+          >3D view</button
+        ><button id="plan" title="Floor plan" aria-label="Floor plan">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 3h18v18H3zM12 3v9H3m12 2h6" /></svg
+          >Floor plan
+        </button>
+      </div>
+      <div class="tools">
+        <button id="left" title="Rotate left" aria-label="Rotate left">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 11a9 9 0 1 1 3 8 M3 4v7h7" />
+          </svg></button
+        ><span>Rotate</span
+        ><button id="right" title="Rotate right" aria-label="Rotate right">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 11a9 9 0 1 0-3 8 M21 4v7h-7" />
+          </svg></button
+        ><i></i
+        ><button id="minus" title="Zoom out" aria-label="Zoom out">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+          </svg></button
+        ><span id="zoom">100%</span
+        ><button id="plus" title="Zoom in" aria-label="Zoom in">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M12 5v14" />
+          </svg></button
+        ><i></i
+        ><button id="fit" title="Fit to view" aria-label="Fit to view">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+          </svg>
+        </button>
+      </div>
+      <button id="sofa" title="Furniture" aria-label="Furniture">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M5 12V8q0-3 3-3h8q3 0 3 3v4M6 15h12v-2a2 2 0 0 1 4 0v6H2v-6a2 2 0 0 1 4 0zM5 19v2m14-2v2"
+          /></svg
+        >Furniture
+      </button>
+      <div id="hint">Drag to rotate · Scroll to zoom</div>
+      <div id="pad">
+        <button data-key="w" aria-label="Forward">↑</button
+        ><button data-key="a" aria-label="Left">←</button
+        ><button data-key="s" aria-label="Back">↓</button
+        ><button data-key="d" aria-label="Right">→</button>
+      </div>
+    </main>
+    <aside>
+      <div class="heading">
+        <h2>Layout ideas</h2>
+        <span>01 / 07</span>
+      </div>
+      <nav>
+        <a href="layout1.html" aria-current="page"
+          ><img alt="" src="plans/1.svg" /><span
+            >2-Room Flexi · Type 1<small>Without floor finishes</small></span
+          ><b>01</b></a
+        ><a href="layout2.html"
+          ><img alt="" src="plans/2.svg" /><span
+            >2-Room Flexi · Type 1<small>With floor finishes</small></span
+          ><b>02</b></a
+        ><a href="layout3.html"
+          ><img alt="" src="plans/3.svg" /><span
+            >2-Room Flexi · Type 2<small>Without floor finishes</small></span
+          ><b>03</b></a
+        ><a href="layout4.html"
+          ><img alt="" src="plans/4.svg" /><span
+            >2-Room Flexi · Type 2<small>With floor finishes</small></span
+          ><b>04</b></a
+        ><a href="layout5.html"
+          ><img alt="" src="plans/5.svg" /><span
+            >3-Room<small>Dry kitchen</small></span
+          ><b>05</b></a
+        ><a href="layout6.html"
+          ><img alt="" src="plans/6.svg" /><span
+            >4-Room · A<small>Shelter by entrance</small></span
+          ><b>06</b></a
+        ><a href="layout7.html"
+          ><img alt="" src="plans/7.svg" /><span
+            >4-Room · B<small>Central shelter</small></span
+          ><b>07</b></a
+        >
+      </nav>
+      <a
+        class="source"
+        href="https://assets.hdb.gov.sg/residential/buying-a-flat/finding-a-flat/sales-brochure/23OCTBTO_pdf_selection/verandah_@_kallang.pdf#page=7"
+        target="_blank"
+        rel="noopener"
+        >HDB sales brochure &rsaquo;</a
+      >
+    </aside>
+    <dialog>
+      <button id="close" title="Close details" aria-label="Close details">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <h2>2-Room Flexi · Type 1</h2>
+      <div id="details"></div>
+    </dialog>
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/RoundedBoxGeometry.js"></script>
+    <script src="plans/1.js"></script>
+    <script src="model.js"></script>
+    <script src="viewer.js"></script>
+  </body>
+</html>
