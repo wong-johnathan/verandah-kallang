@@ -91,7 +91,8 @@ function buildVR() {
   // Share this example's standalone public URL, including the chosen room.
   function questLink() {
     const url = new URL(
-      "https://verandah.johnathanwwh.com/layout" + plan.id + ".html",
+      plan.viewer?.link() ||
+        "https://verandah.johnathanwwh.com/layout" + plan.id + ".html",
     );
     const startRoom =
       start.value === "current"
@@ -342,7 +343,14 @@ function buildVR() {
       }
       c.clearRect(0, 0, 1152, 928);
       rect(0, 0, 1152, 928, 56, "#fffaf0");
-      label("Verandah @ Kallang", 576, 54, 46, "#3d614f", 1100);
+      label(
+        plan.viewer?.filename || "Verandah @ Kallang",
+        576,
+        54,
+        46,
+        "#3d614f",
+        1100,
+      );
       buttons.length = 0;
       ["Rooms", "Sit or lie down"].forEach((name, i) =>
         button(
@@ -378,12 +386,17 @@ function buildVR() {
           "#685248",
           880,
         );
+      // Fit the whole room list above the standing and lighting controls.
+      const stride = Math.min(
+        109,
+        Math.floor((641 - 184) / Math.max(1, Math.ceil(choices.length / 3))),
+      );
       choices.forEach(([id, name], i) =>
         button(
           46 + (i % 3) * 358,
-          184 + Math.floor(i / 3) * 109,
+          184 + Math.floor(i / 3) * stride,
           344,
-          95,
+          stride - 14,
           name,
           () => jump(v, id),
           current === id ? 1 : 0,
@@ -517,7 +530,7 @@ function buildVR() {
     // Raycast the same metric bounds as the walking collision model. This
     // avoids checking all textile triangles twice per headset frame.
     const targets = flat.blockers
-      .filter(([, loose]) => !loose || flat.fittings.visible)
+      .filter(([box, loose]) => !walk.hiddenObstacle(loose, box))
       .map(([box, loose]) => ({ box: box.clone(), loose }));
     if (flat.fittings.visible)
       for (const [key, s] of slots) {
@@ -687,6 +700,7 @@ function buildVR() {
       v.update(frame, space, inputs);
       if (v.ending || v !== active) return;
       if (v.align) track(v, pose, [], 0);
+      actions?.frame(t);
       renderer.render(scene, v.eye);
     } catch (error) {
       console.error("VR frame failed", error);
@@ -725,6 +739,7 @@ function buildVR() {
       launch.close();
       if (mode !== "walk") setMode("walk");
       inVR = true;
+      walk.avatar.leave();
       renderer.clippingPlanes = [];
       scene.add(v.rig, v.ui);
       v.rig.add(v.eye);

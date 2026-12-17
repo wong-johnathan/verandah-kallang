@@ -1,7 +1,8 @@
 // Positions in this table share the brochure drawing's x,z units. Each rectangle
 // identifies a room on the map. The last four entries give an eye and target
 // for the room selector. Irregular spaces use several rectangles.
-function walkZones(id) {
+const walkZones = plan.zones || verandahZones;
+function verandahZones(id) {
   if (id <= 2)
     return [
       ["Entry", 181, 390, 320, 742, 240, 650, 225, 235],
@@ -93,13 +94,22 @@ function buildWalk() {
   const k = plan.unitsPerMetre,
     zones = walkZones(plan.id),
     outline = flat.floors[0];
-  const shapes = flat.blockers.map(([{ min, max }, loose]) => [
-    min.x * k,
-    min.z * k,
-    max.x * k,
-    max.z * k,
+  const shapes = flat.blockers.map(([box, loose]) => [
+    box.min.x * k,
+    box.min.z * k,
+    box.max.x * k,
+    box.max.z * k,
     loose,
+    box,
   ]);
+  function hiddenObstacle(loose, box) {
+    return (
+      loose &&
+      (!flat.fittings.visible ||
+        (box === flat.fittings.userData.chaiseBox &&
+          !flat.fittings.userData.chaise.visible))
+    );
+  }
   const roomAt = (x, z) =>
     zones.find(([, a, b, c, d]) => x >= a && z >= b && x < c && z < d)?.[0] ||
     "Hallway";
@@ -187,11 +197,12 @@ function buildWalk() {
     mc.fillStyle = "#d9eee0";
     for (const [room, x, z, u, v] of zones)
       if (room === here) mc.fillRect(x, z, u - x, v - z);
-    for (const [x, z, u, v, loose] of shapes) {
-      if (loose && !flat.fittings.visible) continue;
+    for (const [x, z, u, v, loose, box] of shapes) {
+      if (hiddenObstacle(loose, box)) continue;
       mc.fillStyle = loose ? "#dfc6a8" : "#947a61";
       mc.fillRect(x, z, u - x, v - z);
     }
+    actions?.drawMap?.(mc);
     mc.restore();
     mc.translate(position.x * k, position.z * k);
     mc.rotate(yaw);
@@ -223,9 +234,9 @@ function buildWalk() {
   }
   // Use the same 12 cm circular clearance on straight walks and map jumps.
   function free(x, z) {
-    if (!inside(x, z)) return false;
-    for (const [a, b, c, d, loose] of shapes) {
-      if (loose && !flat.fittings.visible) continue;
+    if (!inside(x, z) || actions?.blocks?.(x, z)) return false;
+    for (const [a, b, c, d, loose, box] of shapes) {
+      if (hiddenObstacle(loose, box)) continue;
       const u = Math.max(a - x, 0, x - c),
         v = Math.max(b - z, 0, z - d);
       if (u * u + v * v < (0.12 * k) ** 2) return false;
@@ -271,13 +282,13 @@ function buildWalk() {
   // Keep a clear view of the window even when a sofa or bed blocks the
   // preferred standing point. All positions use the same walkable floor.
   function lookOut(id) {
-    const { x, z, room } = outlooks.get(id);
+    const { x, z, room, sign } = outlooks.get(id);
     let best = Infinity,
       point;
     for (let dz = 0.75; dz <= 2.7; dz += 0.1)
       for (let dx = -1.1; dx <= 1.1; dx += 0.1) {
         const px = x + k * dx,
-          pz = z + k * dz;
+          pz = z + sign * k * dz;
         const score = Math.abs(dx + 0.15) + Math.abs(dz - 2.2) * 0.65;
         if (score < best && roomAt(px, pz) === room && free(px, pz)) {
           best = score;
@@ -311,7 +322,7 @@ function buildWalk() {
     return true;
   }
   // Seat poses are relative to the actual HDB furniture placements.
-  const seats = new Map();
+  const seats = plan.seats?.() || new Map();
   let stools = 0;
   for (const [kind, x, z, w, angle] of plan.objects) {
     const seatAt = (label, u, v, tx, tz, height, tilt) => {
@@ -413,11 +424,11 @@ function buildWalk() {
   );
   const windows = document.createElement("optgroup");
   windows.label = "Window views";
-  for (const { main, x, z } of flat.bays) {
+  for (const { main, x, z, sign = 1, name } of flat.bays) {
     if (!main) continue;
-    const room = roomAt(x, z + k * 0.25);
+    const room = name || roomAt(x, z + sign * k * 0.25);
     const id = "window/" + outlooks.size;
-    outlooks.set(id, { x, z, room });
+    outlooks.set(id, { x, z, room, sign });
     windows.append(new Option(room + " window", id));
   }
   $("jump").append(windows);
@@ -547,6 +558,8 @@ function buildWalk() {
   function actionAt(e) {
     const hit = pick(e);
     if (!hit) return null;
+    const interact = modelAction(hit);
+    if (interact) return interact;
     const id = hit.object.material.userData.paintId;
     if (!flat.fittings.visible || !id) return null;
     let nearest = Infinity,
@@ -610,11 +623,20 @@ function buildWalk() {
   stage.addEventListener("lostpointercapture", (e) => {
     if (e.pointerId === look?.id) look = null;
   });
+  function aimAt(x, y, z) {
+    const dx = x - position.x,
+      dz = z - position.z;
+    yaw = Math.atan2(dx, -dz);
+    pitch = Math.atan2(y - position.y, Math.hypot(dx, dz));
+    requestDraw();
+  }
+  const avatar = buildAvatar();
   function frame(t) {
     if (seatGroup.hidden === flat.fittings.visible) {
       seatGroup.hidden = !flat.fittings.visible;
       if (seatGroup.hidden) stand();
       else if (
+        !seat &&
         !free(position.x * k, position.z * k) &&
         !teleport(position.x, position.z)
       )
@@ -641,9 +663,18 @@ function buildWalk() {
     camera.updateProjectionMatrix();
     camera.rotation.set(pitch, -yaw, 0, "YXZ");
     camera.position.copy(position);
+    const rest = actions?.restPose?.(seat);
+    if (rest) {
+      camera.position.set(rest.x, rest.y, rest.z);
+      camera.rotation.x += rest.pitch;
+    }
+    avatar.frame(t, yaw, pitch, seat);
     const room = roomAt(position.x * k, position.z * k);
     if (room !== here) {
       $("roomName").textContent = here = room;
+      for (const link of document.querySelectorAll("#roomLinks button")) {
+        link.setAttribute("aria-current", String(link.dataset.room === room));
+      }
     }
     drawMap();
   }
@@ -660,6 +691,7 @@ function buildWalk() {
     if (!goTo(name)) goTo("Entry");
   }
   function leave() {
+    avatar.leave();
     clear();
     clearAction();
     leaveSeat();
@@ -671,6 +703,8 @@ function buildWalk() {
   }).observe(map);
   return {
     enter,
+    avatar,
+    aimAt,
     leave,
     frame,
     seats,
@@ -679,6 +713,7 @@ function buildWalk() {
     goTo,
     teleport,
     roomAt,
+    hiddenObstacle,
     recenter,
     canMove: (x, z) => free(x * k, z * k),
   };

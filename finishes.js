@@ -140,7 +140,9 @@ function createFinishes(k) {
 }
 
 // Share the same two panoramas across the flat and its standalone download.
-const windowViews = ["riverside-day.webp", "riverside-dusk.webp"];
+const windowViews = ["riverside-day.webp", "riverside-dusk.webp"].map(
+  (name) => (plan.assets || "") + name,
+);
 
 function createWindowView() {
   const loader = new THREE.TextureLoader();

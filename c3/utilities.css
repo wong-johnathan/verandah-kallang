@@ -1,0 +1,142 @@
+/* Compact Type C3 controls share the viewer's lighting and airflow panels. */
+.c3-tone,
+.c3-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 850;
+  margin: 9px 0;
+}
+.c3-tone output {
+  color: var(--teal);
+}
+.c3-tone input[type="color"] {
+  height: 32px;
+  width: 46px;
+  border-radius: 9px;
+  background: #f7efdf;
+  padding: 4px;
+}
+.c3-ends {
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 0;
+}
+#uDirection h3,
+#uLayers h3 {
+  margin: 14px 0 8px;
+}
+.c3-segment,
+.c3-layers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.c3-layers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.c3-layers button,
+.c3-segment button {
+  color: #745b49;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: #fffef8;
+  min-height: 34px;
+  padding: 5px;
+}
+.c3-layers button {
+  justify-content: flex-start;
+  gap: 6px;
+  padding-left: 10px;
+}
+.c3-layers i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.c3-layers button[aria-pressed="false"] i {
+  background: #bcafa0;
+}
+.c3-layers [aria-pressed="true"],
+.c3-segment [aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: #e9f4ed;
+}
+#uAim {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+#airPanel .u-views button,
+#lightingPanel .u-views button {
+  min-width: 0;
+  padding: 4px 3px;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
+  #airPanel .u-views button,
+  #lightingPanel .u-views button,
+  #airPanel .u-pages button {
+    font-size: 11px;
+    gap: 0;
+    padding: 4px 0;
+  }
+  .c3-layers button,
+  .c3-segment button {
+    font-size: 11px;
+    padding: 4px 1px;
+    gap: 3px;
+  }
+  .c3-layers button {
+    padding-left: 5px;
+  }
+  .c3-ends,
+  .c3-tone {
+    font-size: 10px;
+  }
+  #airPanel .u-unit {
+    gap: 4px;
+  }
+  #airPanel .u-unit i {
+    width: 29px;
+  }
+  #airPanel .u-unit button[aria-pressed="true"] i:before {
+    margin-left: 8px;
+  }
+  #airPanel .u-unit b {
+    height: 20px;
+    width: 20px;
+  }
+  #airPanel .u-unit button.u-focus {
+    display: flex;
+    flex: 0 0 28px;
+    height: 28px;
+  }
+  #airPanel .u-unit small {
+    font-size: 10px;
+  }
+  #airPanel .u-unit button {
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .c3-layers {
+    grid-template-columns: 1fr;
+  }
+  .c3-segment {
+    grid-template-columns: 1fr;
+  }
+  #airPanel .u-unit button span {
+    font-size: 11px;
+  }
+  #airPanel .u-unit i {
+    display: none;
+  }
+  #airPanel .u-pages {
+    flex-wrap: wrap;
+  }
+}

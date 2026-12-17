@@ -12,9 +12,10 @@ const collection = [
 const brochure =
   "https://assets.hdb.gov.sg/residential/buying-a-flat/finding-a-flat/sales-brochure/23OCTBTO_pdf_selection/verandah_@_kallang.pdf#page=" +
   (plan.page <= 12 ? 7 : 8);
-const selected = collection[plan.id - 1];
+const selected = plan.viewer ? [plan.title, plan.sub] : collection[plan.id - 1];
 const bundled = window.snapshot || null;
-const sourceFor = (i) => bundled?.drawings[i - 1] || "plans/" + i + ".svg";
+const sourceFor = (i) =>
+  plan.viewer?.drawing() || bundled?.drawings?.[i - 1] || "plans/" + i + ".svg";
 const entryMarkup = `
 <main id="view">
  <div id="stage"><img id="drawing" alt="Dimensioned floor plan of ${selected[0]}" hidden src="${sourceFor(plan.id)}"></div>
@@ -32,7 +33,7 @@ const entryMarkup = `
  <div><h1>Verandah @ Kallang</h1><p><span class="longName">${selected[0]}</span><span class="shortName">${plan.id < 5 ? "2-room · " + plan.sub : selected[0]}</span> <i></i> ${plan.inside} m²<span class="interior">interior</span> <button id="info" title="Dimensions and source" aria-label="Dimensions and source" data-icon="info"></button></p></div>
  </header><div id="tools">
 <button class="pill" id="vrButton" aria-haspopup="dialog" title="Explore in VR" aria-label="Explore in VR"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 10q0-4 4-4h12q4 0 4 4v5q0 3-3 3h-3.5c-1.7 0-2-2.3-3.5-2.3S10.2 18 8.5 18H5q-3 0-3-3Z M6.8 10.8v2.4M12 10v2.4M17.2 10.8v2.4"/></svg><span>VR</span></button>
-<button class="pill" id="walk" data-icon="footprints" title="First-person walkthrough" aria-label="Start walkthrough"><span>Walkthrough</span></button>
+<button class="pill" id="walk" data-icon="footprints" title="Walk in first or third person" aria-label="Start walkthrough"><span>Walkthrough</span></button>
 <button class="pill walkOnly" id="walkAir" data-icon="wind" title="Aircon and kitchen airflow" aria-label="Airflow controls" aria-pressed="false"></button>
 <button class="pill walkOnly" id="walkLights" data-icon="lightbulb" title="Lighting controls" aria-label="Lighting controls" aria-pressed="false"></button>
 <button class="pill walkOnly" id="expandView" data-icon="panel-right" title="Toggle floor map and layouts" aria-label="Toggle walk panel" aria-pressed="true"></button>
@@ -76,7 +77,7 @@ const entryMarkup = `
 <section id="layouts" hidden>
  <div class="line"><h3 data-icon="images">Layout ideas</h3><span>0${plan.id} / 07</span></div>
  <div class="switchView"><button id="sceneView" data-icon="box" aria-pressed="true">3D view</button><button id="plan" data-icon="map" aria-pressed="false">Floor plan</button></div>
- <div class="choices">${collection.map(([type, label], i) => `<a href="${bundled ? "https://verandah.johnathanwwh.com/" : ""}layout${i + 1}.html" ${i + 1 === plan.id ? 'aria-current="page"' : ""}><img alt="" src="${sourceFor(i + 1)}"><span>${type}<small>${label}</small></span><b>0${i + 1}</b></a>`).join("")}</div>
+ <div class="choices">${(plan.viewer ? [] : collection).map(([type, label], i) => `<a href="${bundled ? "https://verandah.johnathanwwh.com/" : ""}layout${i + 1}.html" ${i + 1 === plan.id ? 'aria-current="page"' : ""}><img alt="" src="${sourceFor(i + 1)}"><span>${type}<small>${label}</small></span><b>0${i + 1}</b></a>`).join("")}</div>
  <a class="source" target="_blank" rel="noopener" href="${brochure}">HDB sales brochure ${icon("external-link")}</a>
 </section>
 </aside>
@@ -91,7 +92,7 @@ const entryMarkup = `
 <dialog id="controls" aria-labelledby="controlTitle">
  <div class="line"><h2 id="controlTitle">View controls</h2><button id="closeSettings" data-icon="x" aria-label="Close controls"></button></div>
  <p>Tap a label to see a room or a piece of furniture to change its colour. Pinch or scroll to zoom. Drag to pan when zoomed in.</p>
- <p>In Walkthrough, drag to look around. Use the arrows or WASD to move, Q and E to turn, or tap the floor map to jump.</p>
+ <p>In Walkthrough, drag to look around. Use the arrows or WASD to move, Q and E to turn, or tap the map to jump. Choose Third person (V) and tap the height to change your character. Select a chair, sofa or bed to sit or lie down.</p>
  ${[
    ["look", "Look sensitivity"],
    ["speed", "Walking speed"],
@@ -106,6 +107,7 @@ const entryMarkup = `
 </dialog>
 <div id="tip" role="tooltip" hidden></div>`;
 document.body.insertAdjacentHTML("afterbegin", entryMarkup);
+plan.viewer?.mount();
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));

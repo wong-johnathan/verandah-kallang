@@ -1,0 +1,267 @@
+#actionPanel {
+  display: flex;
+  min-width: 0;
+}
+#adjustButton {
+  color: var(--green);
+  background: #e1f0df;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 900;
+  min-height: 36px;
+  padding: 6px 10px;
+  gap: 6px;
+  flex: 1;
+}
+#adjustButton:hover {
+  background: #cce4cd;
+}
+#adjustOverlay {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: #39281835;
+}
+#fittingControls {
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  background: var(--paper);
+  padding: 18px;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -4px 28px #4e31221a;
+  font-size: 14px;
+  font-weight: 850;
+  scrollbar-width: thin;
+  scrollbar-color: #d9c6ae transparent;
+  overscroll-behavior: contain;
+}
+#adjustButton svg,
+#fittingControls .lucide {
+  width: 16px;
+  height: 16px;
+}
+#fittingControls .adjustHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#fittingControls .adjustBed {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 2.25em;
+  gap: 5px;
+  align-items: center;
+  min-height: 32px;
+}
+#fittingControls .adjustBed input[type="range"] {
+  grid-column: 2;
+}
+#fittingControls .adjustBed output {
+  text-align: right;
+}
+#fittingControls .adjustHead h2 {
+  font-size: 21px;
+}
+#fittingControls button,
+#fittingControls select {
+  min-height: 36px;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 6px;
+  color: inherit;
+}
+#fittingControls button:hover {
+  filter: brightness(0.95);
+}
+#fittingControls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#fittingControls #closeAdjust,
+#fittingControls .adjustBlind button {
+  width: 32px;
+  min-height: 32px;
+  border-radius: 50%;
+  color: var(--green);
+  background: #e4efdc;
+}
+#fittingControls #closeAdjust {
+  color: inherit;
+  background: #f3eada;
+}
+#fittingControls :is(.adjustSwitch, .adjustPair) {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0;
+}
+#fittingControls .adjustSwitch {
+  border-radius: 15px;
+  padding: 4px;
+  background: #f4ecdf;
+}
+#fittingControls :is(.adjustSwitch, .adjustPair) button {
+  flex: 1;
+  gap: 5px;
+}
+#fittingControls .adjustPair:last-child {
+  margin-bottom: 0;
+}
+#fittingControls .adjustPair button {
+  background: #e7f0e2;
+  color: #37654e;
+}
+#fittingControls button[aria-pressed="true"]:not(.adjustDrawer) {
+  background: var(--green);
+  color: white;
+}
+#fittingControls .adjustBlind {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 2px 10px;
+  align-items: center;
+}
+#fittingControls .adjustBlind + .adjustBlind {
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+#fittingControls output {
+  color: var(--green);
+  font-size: 13px;
+}
+#fittingControls input[type="range"] {
+  grid-column: 1/-1;
+  min-width: 0;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+#fittingControls .adjustDrawer,
+#fittingControls select {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 8px 10px;
+}
+#fittingControls .adjustDrawer + .adjustDrawer {
+  margin-top: 6px;
+}
+#fittingControls .adjustDrawer strong {
+  display: inline-block;
+  min-width: 62px;
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 4px;
+  color: #6c503d;
+  background: #f5ecde;
+  text-align: center;
+}
+#fittingControls .adjustDrawer[aria-pressed="true"] strong {
+  background: var(--green);
+  color: white;
+}
+#fittingControls #revealBeds {
+  width: 100%;
+  min-height: 56px;
+  background: #e4efdc;
+  color: var(--green);
+}
+#fittingControls #bedPoses button {
+  flex-direction: column;
+  gap: 2px;
+  background: #f5ecde;
+  color: #6c503d;
+  white-space: nowrap;
+}
+#fittingControls #bedPoses button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#fittingControls #bedPoses svg {
+  width: 41px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+@media (max-width: 800px) and (orientation: portrait),
+  (max-width: 710px),
+  (max-height: 560px) {
+  #fittingControls {
+    padding: 7px 14px 10px;
+    font-size: 13px;
+    border-radius: 0;
+  }
+  #fittingControls .adjustHead h2 {
+    font-size: 17px;
+  }
+  #fittingControls :is(.adjustPair, .adjustSwitch) {
+    margin: 5px 0;
+  }
+  #fittingControls :is(button, select, .adjustDrawer) {
+    min-height: 32px;
+    padding: 4px 6px;
+  }
+  #fittingControls .adjustBlind + .adjustBlind {
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+  #fittingControls .adjustBlind {
+    grid-template-columns: minmax(80px, 1fr) minmax(28px, 1.5fr) 54px 32px;
+    gap: 6px;
+  }
+  #fittingControls .adjustBlind input[type="range"] {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #fittingControls .adjustBlind output {
+    text-align: right;
+  }
+  #fittingControls #bedPoses button {
+    flex-direction: row;
+    gap: 4px;
+  }
+  #fittingControls #bedPoses svg {
+    width: 30px;
+  }
+}
+@media (max-width: 360px) {
+  #fittingControls .adjustSwitch .lucide {
+    display: none;
+  }
+  #fittingControls .adjustBlind {
+    grid-template-columns: 97px minmax(24px, 1fr) 48px 32px;
+    font-size: 12px;
+  }
+  #fittingControls .adjustBlind output {
+    font-size: 12px;
+  }
+}
+@container (max-width: 300px) {
+  #fittingControls {
+    padding-inline: 9px;
+  }
+  #fittingControls .adjustSwitch .lucide,
+  #fittingControls #bedPoses svg {
+    display: none;
+  }
+  #fittingControls .adjustBlind {
+    grid-template-columns: minmax(90px, 1fr) auto 32px;
+    gap: 0 5px;
+  }
+  #fittingControls .adjustBlind input[type="range"] {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  #fittingControls .adjustPair button {
+    font-size: 12px;
+  }
+}

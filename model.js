@@ -260,7 +260,11 @@ function roomIsolation(ctx, architecture) {
   const { root, k, shell, fittings, box, finishes, setParent } = ctx;
   const { walls, bays, cap, plaster, ceiling } = architecture;
   const fullBase = root.children.filter(
-    (o) => o !== shell && o !== fittings && o !== ceiling,
+    (o) =>
+      o !== shell &&
+      o !== fittings &&
+      o !== ceiling &&
+      o !== fittings.userData.fixed,
   );
   const cache = new Map();
   function makeRoom(room) {
@@ -268,7 +272,7 @@ function roomIsolation(ctx, architecture) {
     root.add(group);
     setParent(group);
     const [a, b, c, d] = room.bounds;
-    const wet = /bath|kitchen|yard|shelter/i.test(room.name);
+    const wet = /bath|kitchen|yard|shelter|balcony|patio/i.test(room.name);
     const material = finishes.floor(
       wet ? "tile" : plan.id === 1 || plan.id === 3 ? "concrete" : "wood",
     );
@@ -318,6 +322,8 @@ function roomIsolation(ctx, architecture) {
     if (active) active.visible = false;
     for (const o of fullBase) o.visible = !room;
     for (const child of fittings.children)
+      child.visible = !room || child.userData.owner === room.name;
+    for (const child of fittings.userData.fixed?.children || [])
       child.visible = !room || child.userData.owner === room.name;
     for (const child of shell.children) child.visible = !room;
     if (!room) return;

@@ -19,6 +19,7 @@ Seven interactive interpretations of the suggested furniture arrangements in [HD
 - **Dollhouse** — Select a room label to focus. Use the rotation buttons or left and right arrows for a quarter turn. Scroll or pinch to zoom, then drag to pan. Press **0** to reset the view.
 - **Furniture** — Select an item in the model or sidebar. Choose a swatch or a custom colour. Changes stay in the current view until you download a copy.
 - **Walkthrough** — Drag to look, use WASD to move and Q or E to turn. Tap the map to move directly, or select a room, window view or seat under **Jump to**. Press **R** to recenter and **Escape** to leave.
+- **Third person** — Press **V** or use the camera switch in Walkthrough. Tap the height to choose a male or female character and adjust height from 100 to 210 cm. Select a sofa, chair or bed to sit or lie down. Select **Stand up** or start moving to resume walking.
 - **Controls** — Open the sliders button to adjust look sensitivity, walking speed and zoom. The browser remembers these settings.
 - **Lighting and airflow** — Try day and evening presets, fixture controls and illustrative airflow directions. The arrows are conceptual. They do not represent measured ventilation.
 - **Save** — Download the current flat as a standalone HTML file with its colours, lighting and both outdoor scenes. Use the camera button to save a PNG.

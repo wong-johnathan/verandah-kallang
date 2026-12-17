@@ -1,0 +1,461 @@
+/* Type C3 has one home, with an optional ground-floor patio. */
+.residence .top button {
+  font-size: clamp(13px, 1vw, 15px);
+  padding: 0 3px;
+}
+.residence .top #layoutsTab[aria-pressed="true"] {
+  color: #2b644c;
+  background: #dcefd9;
+}
+.residence #layouts {
+  padding: 15px;
+  gap: 14px;
+}
+#spaceChoice {
+  background: #f1e6d6;
+  border-radius: 15px;
+  display: flex;
+  padding: 4px;
+  gap: 3px;
+  flex: none;
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.residence #spaceChoice button {
+  color: #806047;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 900;
+  border-radius: 12px;
+  height: 38px;
+}
+.residence #spaceChoice svg,
+.residence #actionPanel svg,
+#enterHome svg,
+.residence #layouts .switchView svg {
+  width: 17px;
+  height: 17px;
+}
+.residence #spaceChoice button[aria-pressed="true"] {
+  color: #295f46;
+  background: #fffdf7;
+  box-shadow: 0 1px 4px #79532624;
+}
+.residence #spaceChoice button:hover {
+  color: var(--green);
+}
+#palette #spaceChoice {
+  margin: 13px 13px 4px;
+}
+#residenceContent {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #dfcdb7 transparent;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 1px;
+}
+#residenceContent > * {
+  flex: none;
+}
+#residenceContent #planCard {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#planInfo {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 900;
+  gap: 4px;
+}
+#planInfo svg {
+  width: 15px;
+}
+#previewPlan {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fbf4e8;
+  border: 1px solid var(--line);
+  padding: 9px;
+  flex: 1;
+  min-height: 170px;
+}
+#previewPlan img {
+  display: block;
+  position: absolute;
+  inset: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  object-fit: contain;
+}
+#previewPlan span {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border: 1px solid #e5d9c3;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 6px;
+  color: var(--green);
+}
+#previewPlan:hover {
+  border-color: #729780;
+}
+#previewPlan span svg {
+  width: 16px;
+  height: 16px;
+}
+#arrangement h3 {
+  margin: 0 5px 9px;
+}
+.unitLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.unitLinks a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  padding: 9px 10px;
+  color: #84654e;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.unitLinks a:hover {
+  border-color: #bda384;
+}
+.unitLinks a[aria-current="true"] {
+  background: #ecf5e8;
+  border-color: #88a785;
+  color: #30644d;
+}
+.unitLinks span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    550 16px Fredoka,
+    sans-serif;
+  color: var(--brown);
+}
+.unitLinks a[aria-current="true"] span {
+  color: #275c43;
+}
+.unitLinks a[aria-current="true"] span:after {
+  content: "";
+  background: var(--green);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+#actionPanel {
+  gap: 8px;
+}
+#styleButton,
+#measure,
+#clearLine {
+  flex: 1;
+  background: #f3e8d8;
+  color: #704f36;
+  border-radius: 12px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 6px 8px;
+}
+#styleButton[aria-pressed="true"],
+#measure[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#styleButton:hover,
+#measure:hover,
+#clearLine:hover {
+  filter: brightness(0.96);
+}
+#enterHome {
+  min-height: 46px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.05px;
+}
+#enterHome:hover {
+  background: #2b5c49;
+}
+#visitRooms {
+  display: none;
+}
+.walking #visitRooms {
+  display: block;
+}
+#roomLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 11px;
+}
+#roomLinks button {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 6px;
+  min-height: 37px;
+  font-size: 13px;
+  background: #f7efdf;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-weight: 850;
+}
+#roomLinks button:hover,
+#roomLinks button[aria-current="true"] {
+  background: #d9ecd7;
+  color: var(--green);
+}
+#roomLinks button svg {
+  width: 16px;
+  height: 16px;
+}
+#measureLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+#stage.measuring {
+  cursor: crosshair;
+}
+#scalePanel {
+  display: none;
+}
+#scalePanel output {
+  font-size: 14px;
+  font-weight: 850;
+  text-align: center;
+  color: #305e48;
+}
+#scalePanel button {
+  flex: none;
+}
+.flat #scalePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  justify-content: center;
+  background: #f8efdf;
+  border-radius: 14px;
+  flex: 1;
+}
+.residence.flat #previewPlan,
+.residence.flat #actionPanel,
+.residence.flat #switchLayout,
+.residence.walking :is(#planCard, #enterHome, #arrangement),
+.noGL #enterHome,
+.noGL #actionPanel,
+.noGL .switchView {
+  display: none !important;
+}
+.residence.real:not(.walking, .flat) {
+  background: #ebe1d6 radial-gradient(ellipse at 42% 47%, #fffdf5, #e1d5c6);
+}
+.residence.real.night:not(.walking, .flat) {
+  background: #342d3f radial-gradient(ellipse at 46% 43%, #726355, #2c2b40);
+}
+@media (max-height: 740px) {
+  .residence #layouts {
+    padding: 11px;
+    gap: 10px;
+  }
+  #residenceContent {
+    gap: 10px;
+  }
+  #residenceContent #planCard {
+    gap: 8px;
+  }
+  #previewPlan {
+    min-height: 138px;
+  }
+  #arrangement h3 {
+    display: none;
+  }
+  #enterHome {
+    min-height: 39px;
+  }
+  .unitLinks a {
+    min-height: 55px;
+    padding: 8px;
+  }
+  .residence #spaceChoice button {
+    height: 32px;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
+  .residence #layouts {
+    padding: 10px;
+    gap: 9px;
+  }
+  .residence:not(.walking) #residenceContent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px 10px;
+    grid-template-rows: auto auto 1fr;
+  }
+  #residenceContent #planCard {
+    grid-area: 1/1/4/2;
+    gap: 7px;
+  }
+  #residenceContent #arrangement {
+    grid-area: 1/2;
+  }
+  #arrangement h3 {
+    display: none;
+  }
+  #previewPlan {
+    min-height: 90px;
+  }
+  #previewPlan span {
+    top: 5px;
+    right: 5px;
+    padding: 4px;
+  }
+  #previewPlan span svg {
+    width: 12px;
+    height: 12px;
+  }
+  #previewPlan img {
+    inset: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+  }
+  #arrangement .unitLinks {
+    gap: 5px;
+  }
+  .unitLinks a {
+    font-size: 10px;
+    padding: 6px;
+    min-height: 60px;
+  }
+  .unitLinks span {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .unitLinks a[aria-current="true"] span:after {
+    width: 5px;
+    height: 5px;
+  }
+  .residence #spaceChoice button {
+    font-size: 12px;
+    height: 30px;
+  }
+  .residence #palette {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #palette #spaceChoice {
+    margin: 6px 8px;
+  }
+  #palette #spaceChoice button {
+    height: 26px;
+  }
+  #actionPanel {
+    gap: 4px;
+  }
+  .residence #actionPanel button {
+    font-size: 11px;
+    gap: 4px;
+    padding: 4px;
+    min-height: 32px;
+  }
+  .residence #actionPanel button svg {
+    width: 13px;
+    height: 13px;
+  }
+  #enterHome {
+    font-size: 12px;
+    min-height: 34px;
+    align-self: stretch;
+  }
+  .residence.flat #scalePanel {
+    padding: 8px;
+    gap: 4px;
+  }
+  #scalePanel button {
+    min-height: 26px;
+    font-size: 12px;
+  }
+  #scalePanel output {
+    font-size: 11px;
+  }
+  .residence #layouts .switchView button {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .residence #layouts .switchView svg {
+    display: none;
+  }
+  .residence.walking #layouts {
+    padding: 9px 7px;
+  }
+  .walking #spaceChoice button {
+    font-size: 11px;
+    height: 29px;
+  }
+  .walking #spaceChoice svg {
+    display: none;
+  }
+  #roomLinks {
+    grid-template-columns: 1fr;
+  }
+  .walking #residenceContent {
+    gap: 9px;
+  }
+  .walking #residenceContent .line {
+    padding: 0;
+  }
+}
+@media (max-width: 390px) {
+  .residence .top button {
+    font-size: 12px;
+  }
+  .residence #actionPanel svg {
+    display: none;
+  }
+  .walking #spaceChoice {
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px;
+  }
+  .residence.walking #spaceChoice button {
+    height: 24px;
+    min-height: 23px;
+  }
+  .unitLinks span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .residence #layouts {
+    padding: 6px;
+    gap: 5px;
+  }
+  #previewPlan {
+    min-height: 144px;
+  }
+  .residence .top button {
+    font-size: 11px;
+  }
+}

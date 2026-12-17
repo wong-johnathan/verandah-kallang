@@ -28,6 +28,7 @@ let scene,
   walk,
   palette,
   utilities,
+  actions,
   framePending = false,
   labelsOn = true;
 const pointer = new THREE.Vector2(),
@@ -152,8 +153,8 @@ function light() {
   const ev = 2 ** Number($("exposure").value);
   sky.color.set(night ? 0xafb6ff : 0xfffcf7);
   sky.groundColor.set(night ? 0xf59974 : 0xffdfc6);
-  sky.intensity = ev * (night ? 0.63 : 1.88);
-  sun.intensity = ev * (night ? 0.32 : 1.55);
+  sky.intensity = ev * (night ? 0.63 : plan.viewer?.real ? 1.38 : 1.88);
+  sun.intensity = ev * (night ? 0.32 : plan.viewer?.real ? 2.1 : 1.55);
   sun.color.set(night ? 0xcbd4ff : 0xfff5eb);
   fill.color.set(night ? 0xffae70 : 0xfff8ef);
   fill.intensity = ev * 0.42;
@@ -189,7 +190,7 @@ function openTab(tab) {
     $(name + "Tab").setAttribute("aria-pressed", name === tab);
   }
   if (tab === "furniture" && mode === "plan") setMode("cube");
-  if (tab === "layouts")
+  if (tab === "layouts" && !plan.viewer)
     requestAnimationFrame(() => {
       const cur = document.querySelector(".choices a[aria-current]"),
         list = cur.parentElement;
@@ -201,6 +202,7 @@ function openTab(tab) {
           cur.offsetHeight / 2;
     });
   utilities?.setTab(tab);
+  plan.viewer?.sync();
   requestDraw();
 }
 function init() {
@@ -259,10 +261,13 @@ function init() {
   palette = buildPalette(flat, plan);
   walk = buildWalk();
   utilities = buildUtilities(flat, plan);
+  actions = plan.viewer?.actions(flat);
+  plan.viewer?.init();
   $("reset").onclick = () => {
     palette.reset();
     utilities.restore({ mood: night ? 1 : 0 });
-    toggleFurniture(true);
+    actions?.restore({});
+    toggleFurniture(plan.viewer ? flat.fittings.visible : true);
     message("Furniture and fixtures reset");
   };
   $("reset").title = "Reset furniture and fixtures";
@@ -270,11 +275,14 @@ function init() {
   setNight(!!bundled?.night);
   if (bundled) {
     palette.restore(bundled.colors);
+    palette.restoreFeatures?.(bundled.features);
+    actions?.restore(bundled.actions || {});
     utilities.restore(bundled.utilities);
     toggleFurniture(bundled.furniture !== false);
     toggleLabels(bundled.labels !== false);
   }
   buildVR();
+  plan.viewer?.start();
   renderer.debug.onShaderError = (gl, p, vs, fs) => {
     console.error(
       "Material shader",
@@ -294,6 +302,7 @@ function init() {
   });
 }
 function fallback() {
+  plan.viewer?.init();
   document.body.classList.add("noGL");
   flat = null;
   setMode("plan");
@@ -331,6 +340,7 @@ function setMode(next) {
   $("sceneView").setAttribute("aria-pressed", !flatView);
   $("plan").setAttribute("aria-pressed", flatView);
   $("closeCamera").click();
+  plan.viewer?.sync();
   if (renderer) renderer.domElement.hidden = flatView;
   if (!walking && !wasWalk) {
     resetView();
@@ -456,6 +466,7 @@ function draw(t) {
     else requestDraw();
   }
   $("zoom").textContent = Math.round(100 * zoom) + "%";
+  actions?.frame(t);
   if (mode === "plan") {
     drawing.style.transform =
       "translate(" +
@@ -467,6 +478,7 @@ function draw(t) {
       "rad) scale(" +
       zoom +
       ")";
+    plan.viewer?.draw();
     utilities?.frame(t);
     return;
   }
@@ -487,12 +499,18 @@ function toggleLabels(on) {
 function toggleFurniture(on) {
   flat.fittings.visible = on;
   $("sofa").setAttribute("aria-pressed", on);
+  palette?.refresh?.();
+  plan.viewer?.sync();
   refreshLighting();
 }
 for (const tab of ["layouts", "air", "lighting", "furniture"])
   $(tab + "Tab").onclick = () => openTab(tab);
 $("switchLayout").onclick = () =>
-  openTab(activeTab === "layouts" && mode === "cube" ? "furniture" : "layouts");
+  plan.viewer
+    ? $("plan").click()
+    : openTab(
+        activeTab === "layouts" && mode === "cube" ? "furniture" : "layouts",
+      );
 $("cube").onclick = $("sceneView").onclick = () => setMode("cube");
 $("plan").onclick = () => {
   openTab("layouts");
@@ -529,7 +547,7 @@ document.addEventListener("pointerdown", (e) => {
 });
 function saveFile(blob, name) {
   const a = document.createElement("a");
-  a.download = "Verandah-Kallang-0" + plan.id + name;
+  a.download = (plan.viewer?.filename || "Verandah-Kallang-0" + plan.id) + name;
   a.href = URL.createObjectURL(blob);
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 8000);
@@ -573,12 +591,18 @@ $("save").onclick = async () => {
     const state = {
       night,
       colors: palette.save(),
+      avatar: walk.avatar.save(),
+      features: palette.saveFeatures?.(),
+      actions: actions?.save(),
+      ...plan.viewer?.save(),
       utilities: utilities.save(),
       furniture: flat.fittings.visible,
       labels: labelsOn,
     };
     const base =
-      location.protocol === "file:" ? "https://verandah.johnathanwwh.com/" : "";
+      location.protocol === "file:"
+        ? "https://verandah.johnathanwwh.com/" + (plan.viewer?.path || "")
+        : "";
     const scripts = [...document.querySelectorAll("script[src]")],
       css = [...document.querySelectorAll("link[rel=stylesheet]")];
     const resources =
@@ -588,6 +612,7 @@ $("save").onclick = async () => {
       ));
     const drawings =
       bundled?.drawings ||
+      (plan.viewer && []) ||
       (await Promise.all(
         collection.map((_, i) =>
           resource(base + "plans/" + (i + 1) + ".svg", true),
@@ -607,7 +632,10 @@ $("save").onclick = async () => {
       ).join("\n");
       for (const font of ["Fredoka", "Nunito"]) {
         const uri = "vendor/" + font + ".woff2";
-        styles = styles.replaceAll(uri, await resource(base + uri, true));
+        styles = styles.replaceAll(
+          uri,
+          await resource(base + (plan.viewer?.assets || "") + uri, true),
+        );
       }
     }
     // The same script tags are reused on subsequent saves rather than nested.
@@ -644,6 +672,12 @@ if (bundled)
   bundled.resources = [...document.querySelectorAll("script[data-app]")].map(
     (s) => s.textContent,
   );
+function modelAction(hit) {
+  if (!hit) return null;
+  return (
+    actions?.at(hit) || palette?.interact?.(hit) || utilities?.actionAt?.(hit)
+  );
+}
 function pick(e) {
   if (mode === "plan" || !flat) return;
   const b = stage.getBoundingClientRect();
@@ -694,7 +728,9 @@ stage.addEventListener("pointermove", (e) => {
       cancelAnimationFrame(hoverTask);
       hoverTask = requestAnimationFrame(() => {
         if (!lastHover || mode !== "cube") return;
-        const text = palette.hover(pick(lastHover));
+        const hit = pick(lastHover);
+        const name = palette.hover(hit);
+        const text = modelAction(hit)?.label || name;
         stage.style.cursor = text ? "pointer" : zoom > 1 ? "grab" : "default";
         showTip(text, lastHover.clientX, lastHover.clientY + 6);
       });
@@ -744,9 +780,13 @@ stage.addEventListener("pointerup", (e) => {
   if (!fingers.has(e.pointerId)) return;
   fingers.delete(e.pointerId);
   stage.style.cursor = zoom > 1 ? "grab" : "default";
-  if (mode !== "cube" || dragged) return;
+  if (dragged) return;
+  if (mode === "plan") return plan.viewer?.mark(e);
+  if (mode !== "cube") return;
   const hit = pick(e);
-  if (hit && palette.pick(hit)) openTab("furniture");
+  const action = modelAction(hit);
+  if (action) action.run();
+  else if (hit && palette.pick(hit)) openTab("furniture");
 });
 stage.onwheel = (e) => {
   if (mode === "walk") return;

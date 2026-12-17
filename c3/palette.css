@@ -1,0 +1,52 @@
+#palette .piece-options {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin-top: 11px;
+  border: 1px solid #e6d5be;
+  background: #f4e7d3;
+  border-radius: 13px;
+}
+#palette .piece-options button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 900;
+  min-height: 32px;
+  padding-inline: 5px;
+  color: #815d42;
+  border-radius: 10px;
+}
+#palette .piece-options button:hover {
+  background: #fff6e9;
+}
+#palette .piece-options button[aria-pressed="true"] {
+  background: var(--green);
+  color: #fffdf6;
+}
+#palette .piece-options:not([hidden]) ~ #swatches {
+  margin-top: 13px;
+}
+#palette #list section:not([hidden]) {
+  border-top: none;
+}
+#palette #list section:not([hidden]) ~ section:not([hidden]) {
+  border-top: 1px dashed #e5d8c4;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 710px) {
+  #palette .piece-options {
+    margin-top: 8px;
+  }
+  #palette .piece-options button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #palette #footer {
+    overflow: auto;
+    max-height: 56%;
+  }
+  #palette .piece-options button {
+    min-height: 26px;
+  }
+}
